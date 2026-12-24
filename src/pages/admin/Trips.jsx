@@ -84,6 +84,16 @@ export default function Trips() {
   const [trips, setTrips] = useState([])
   const [creating, setCreating] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [demoBusy, setDemoBusy] = useState(false)
+  const [demoError, setDemoError] = useState('')
+  const nav = useNavigate()
+
+  async function createDemo() {
+    setDemoBusy(true); setDemoError('')
+    const { data, error } = await supabase.rpc('create_demo_trip', { a: agency.id })
+    setDemoBusy(false)
+    if (error) setDemoError(errMsg(error)); else nav(`/admin/trip/${data}`)
+  }
 
   useEffect(() => {
     if (!agency) return
@@ -108,9 +118,11 @@ export default function Trips() {
             <h1 style={{ margin: 0 }}>Viagens</h1>
             <div className="row" style={{ flex: 'none' }}>
               {isAdmin && <button className="btn secondary" onClick={() => setShowSettings(!showSettings)}>Agência e equipe</button>}
+              <button className="btn secondary" onClick={createDemo} disabled={demoBusy} title="Cria uma viagem fictícia completa para mostrar o app">{demoBusy ? 'Criando…' : 'Viagem de demonstração'}</button>
               <button className="btn" onClick={() => setCreating(true)}>Nova viagem</button>
             </div>
           </div>
+          {demoError && <div className="error">{demoError}</div>}
           {showSettings && <div style={{ marginBottom: 16 }}><AgencySettings agency={agency} onSaved={reload} /></div>}
           {creating && <div style={{ marginBottom: 16 }}><NewTrip agencyId={agency.id} onCancel={() => setCreating(false)} /></div>}
           {trips.length === 0 && !creating ? (

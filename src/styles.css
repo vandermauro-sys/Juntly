@@ -189,3 +189,28 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: v
   .hide-mobile { display: none; }
 }
 .cap::first-letter { text-transform: uppercase; }
+
+/* ---------- Página inicial e páginas legais ---------- */
+.lp { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; }
+.lp-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; flex-wrap: wrap; }
+.lp-hero { padding: 48px 0 36px; max-width: 760px; }
+.lp-hero h1 { font-size: clamp(34px, 6vw, 56px); margin: 14px 0 16px; }
+.lp-lead { font-size: 17px; color: var(--ink-2); max-width: 680px; }
+.lp-cta { gap: 12px; margin-top: 22px; }
+.lp-section { padding: 28px 0; }
+.lp-section > h2 { font-size: 26px; margin-bottom: 16px; }
+.lp-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.lp-grid.three { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.lp-grid .card + .card { margin-top: 0; }
+.lp-step { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; margin-bottom: 10px; }
+.lp-band { background: var(--accent-soft); border-radius: var(--radius); padding: 28px 24px; margin: 12px 0; }
+.lp-form { max-width: 640px; margin: 0 auto; }
+.lp-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.lp-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 24px 0 0; margin-top: 24px; border-top: 1px solid var(--line); font-size: 14px; }
+.lp-footer a { color: var(--ink-2); }
+.legal-body { max-width: 760px; margin: 12px auto 0; }
+.legal-body h2 { margin-top: 1.4em; font-size: 19px; }
+.legal-body ul { padding-left: 20px; }
+.legal-body li { margin-bottom: 6px; }
+.legal-links { margin-top: 14px; font-size: 12px; text-align: center; }
+.legal-links a { color: var(--ink-2); margin: 0 6px; }

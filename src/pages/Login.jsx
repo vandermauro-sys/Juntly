@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { supabase, errMsg } from '../lib/supabase'
 import { useSession, isStaffSession } from '../lib/session'
 import Logo from '../components/Logo'
@@ -45,6 +45,7 @@ export default function Login() {
             <button className="btn block" disabled={busy}>{busy ? 'Enviando…' : 'Receber link de acesso'}</button>
           </form>
         )}
+        <p className="legal-links"><Link to="/privacidade">Privacidade</Link> · <Link to="/termos">Termos</Link></p>
       </div>
     </div>
   )
