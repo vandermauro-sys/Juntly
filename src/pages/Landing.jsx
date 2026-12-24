@@ -82,7 +82,7 @@ function PhoneAgenda() {
 }
 
 function PhotoMock() {
-  const tiles = ['castelo', 'torres', 'portao', 'vila', 'mansao', 'cupula']
+  const tiles = ['castelo', 'nyponte', 'torres', 'chicago', 'portao', 'nyparque']
   return (
     <div className="lx-photos" role="img" aria-label="Galeria com as fotos da própria pessoa">
       <div className="lx-tabs"><b>Minhas fotos 14</b><span>Todas 312</span></div>
