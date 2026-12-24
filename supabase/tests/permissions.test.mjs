@@ -10,6 +10,7 @@ const f002 = read('002_features.sql').replace('create extension if not exists pg
 const push = f002.slice(f002.indexOf('create table if not exists push_subscriptions'), f002.indexOf('-- Viagem de demonstração'))
 const demo = read('003_demo_and_leads.sql')
 const faces = read('004_face_recognition.sql')
+const groups5 = read('005_multiple_groups.sql')
 
 await db.exec(`
 create role authenticated; create role anon;
@@ -35,6 +36,7 @@ await db.exec(schema)
 await db.exec(faces)
 await db.exec(push)
 await db.exec(demo)
+await db.exec(groups5)
 await db.exec(`
 grant usage on schema public, auth, storage, extensions to authenticated, anon;
 grant all on all tables in schema public to authenticated;
@@ -132,6 +134,8 @@ await expect('Maria não envia foto', () => as(U.maria, true, `insert into stora
 await expect('Maria muda idioma e autorização', () => as(U.maria, true, `update participants set lang='en', photo_consent=false where user_id=$1 returning id`, [U.maria]), rows(1))
 await expect('Maria não troca de grupo', () => as(U.maria, true, `update participants set group_label='VIP' where user_id=$1`, [U.maria]), errors)
 await expect('Maria não se move para outra viagem', () => as(U.maria, true, `update participants set trip_id=gen_random_uuid() where user_id=$1`, [U.maria]), errors)
+await expect('Maria não muda os próprios grupos extras', () => as(U.maria, true, `update participants set extra_groups='{Hotel A}' where user_id=$1`, [U.maria]), errors)
+await expect('equipe define grupos extras', () => as(U.coord, false, `update participants set extra_groups='{Hotel A,Turma 3}' where user_id=$1 returning extra_groups`, [U.maria]), rows(1))
 await expect('equipe ainda troca o grupo da Maria', () => as(U.coord, false, `update participants set group_label='Ônibus 3' where user_id=$1 returning id`, [U.maria]), rows(1))
 await expect('pesquisa com viagem errada é recusada', () => as(U.maria, true, `insert into survey_responses(trip_id, participant_id, rating) values (gen_random_uuid(),$1,1)`, [global.mariaPid]), errors)
 

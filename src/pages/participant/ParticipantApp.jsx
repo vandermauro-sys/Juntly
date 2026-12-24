@@ -60,8 +60,8 @@ export default function ParticipantApp() {
       const next = {
         me,
         trip: trip.data,
-        agenda: (agenda.data || []).filter((i) => forGroup(i, me.group_label)),
-        news: (news.data || []).filter((a) => forGroup(a, me.group_label)),
+        agenda: (agenda.data || []).filter((i) => forGroup(i, me)),
+        news: (news.data || []).filter((a) => forGroup(a, me)),
         reqs: reqs.data || [],
         status: Object.fromEntries((status.data || []).map((s) => [s.requirement_id, s.done])),
         photos: photos.data || [],
