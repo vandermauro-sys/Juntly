@@ -24,6 +24,7 @@ export default function ParticipantApp() {
   const [toast, setToast] = useState('')
   const [lastSeen, setLastSeen] = useState(() => localStorage.getItem(SEEN_KEY(tripId)) || '')
   const toastTimer = useRef()
+  const tagTimer = useRef()
 
   const lang = data?.me?.lang || 'pt'
 
@@ -52,9 +53,10 @@ export default function ParticipantApp() {
         supabase.from('announcements').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }),
         supabase.from('doc_requirements').select('*').eq('trip_id', tripId).order('sort'),
         supabase.from('doc_status').select('*').eq('participant_id', me.id),
-        supabase.from('photos').select('*, photo_tags(participant_id)').eq('trip_id', tripId).order('created_at', { ascending: false })
+        supabase.from('photos').select('*, photo_tags(participant_id, hidden)').eq('trip_id', tripId).order('created_at', { ascending: false })
       ])
       const { data: survey } = await supabase.from('survey_responses').select('id').eq('participant_id', me.id).maybeSingle()
+      const { data: face } = await supabase.from('participant_faces').select('participant_id').eq('participant_id', me.id).maybeSingle()
       const next = {
         me,
         trip: trip.data,
@@ -63,7 +65,8 @@ export default function ParticipantApp() {
         reqs: reqs.data || [],
         status: Object.fromEntries((status.data || []).map((s) => [s.requirement_id, s.done])),
         photos: photos.data || [],
-        surveyDone: Boolean(survey)
+        surveyDone: Boolean(survey),
+        hasFace: Boolean(face)
       }
       setData(next)
       saveCache(tripId, next)
@@ -90,6 +93,10 @@ export default function ParticipantApp() {
         flash(t(lang, 'agenda_changed'))
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'photos', filter: `trip_id=eq.${tripId}` }, () => load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'photo_tags' }, () => {
+        clearTimeout(tagTimer.current) // muitas marcações chegam juntas quando a agência envia um lote de fotos
+        tagTimer.current = setTimeout(load, 1500)
+      })
       .subscribe()
     const onFocus = () => load()
     window.addEventListener('focus', onFocus)
@@ -153,7 +160,7 @@ export default function ParticipantApp() {
         {tab === 'agenda' && <AgendaView data={data} lang={lang} onSurveyDone={load} />}
         {tab === 'news' && <NewsView news={data.news} lang={lang} />}
         {tab === 'pass' && <PassView data={data} lang={lang} onChange={load} onUpdateMe={updateMe} onLeave={leave} />}
-        {tab === 'photos' && <PhotosView data={data} lang={lang} onUpdateMe={updateMe} />}
+        {tab === 'photos' && <PhotosView data={data} lang={lang} onUpdateMe={updateMe} onChange={load} />}
         {tab === 'guide' && <GuideView trip={trip} lang={lang} />}
       </main>
       <nav className="bottom-nav">

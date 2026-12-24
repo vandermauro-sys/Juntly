@@ -42,7 +42,7 @@ export function Privacy() {
         <li><strong>Passageiros:</strong> nome, celular, e-mail (opcional), idioma, grupo ou ônibus, quarto, telefone de contato de emergência e a sua escolha sobre uso de imagem.</li>
         <li><strong>Durante a viagem:</strong> registros de check-in, avisos recebidos, ocorrências anotadas pela equipe e respostas da pesquisa de satisfação.</li>
         <li><strong>Documentos:</strong> o app guarda apenas se você marcou que já tem cada documento (passaporte, visto ou ESTA, seguro). Ele não guarda cópias nem números dos documentos.</li>
-        <li><strong>Fotos:</strong> a equipe da agência envia fotos do grupo e marca quem aparece. As marcações são feitas pela equipe.</li>
+        <li><strong>Fotos:</strong> a equipe da agência envia fotos do grupo e marca quem aparece. Quando a agência liga o reconhecimento facial, as marcações também podem ser feitas automaticamente (veja a seção abaixo).</li>
         <li><strong>Equipe da agência:</strong> e-mail de acesso, nome da agência, logo e cor da marca.</li>
         <li><strong>Pedidos de demonstração:</strong> nome, agência, e-mail, WhatsApp e mensagem que você enviar pela página inicial.</li>
       </ul>
@@ -55,6 +55,19 @@ export function Privacy() {
         Ao entrar na viagem você escolhe se autoriza o uso da sua imagem nas fotos do grupo.
         Você pode mudar essa escolha a qualquer momento dentro do app, e a agência deve respeitá-la.
       </p>
+
+      <h2>Reconhecimento facial (opcional)</h2>
+      <p>
+        Em viagens em que a agência ligar este recurso, você pode enviar uma selfie para receber automaticamente só as fotos em que aparece.
+        Ele é totalmente opcional e só funciona se você marcar um consentimento específico para o uso do seu rosto, que é um dado biométrico.
+      </p>
+      <ul>
+        <li><strong>Como funciona:</strong> a análise é feita no seu aparelho e no aparelho de quem envia as fotos. O app transforma cada rosto em uma sequência de 128 números e compara essas sequências.</li>
+        <li><strong>O que fica guardado:</strong> só essas sequências de números. A selfie não é guardada nem enviada, e nenhuma imagem é compartilhada com serviços de reconhecimento de terceiros.</li>
+        <li><strong>Quem vê:</strong> a equipe da agência não consegue ler a sua sequência de números. Ela vê apenas em quais fotos você foi marcado, e pode corrigir marcações erradas.</li>
+        <li><strong>Seu controle:</strong> você pode ocultar uma foto ("não sou eu"), trocar a selfie ou apagar os seus dados faciais a qualquer momento, na aba Fotos. Retirar o consentimento, retirar a autorização de uso de imagem ou desligar o recurso na viagem apaga a sua sequência de números e as marcações automáticas.</li>
+        <li><strong>Limites:</strong> o reconhecimento pode errar, principalmente com óculos escuros, boné, pouca luz ou rostos pequenos ao fundo.</li>
+      </ul>
 
       <h2>Onde ficam os dados</h2>
       <p>Os dados ficam em serviços de nuvem contratados pelo Juntly (banco de dados e armazenamento da Supabase e hospedagem da Vercel). Quem acessa é a equipe da agência da sua viagem, e cada passageiro vê só a própria viagem.</p>
