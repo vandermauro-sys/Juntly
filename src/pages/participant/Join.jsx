@@ -110,6 +110,7 @@ export default function Join() {
             </>
           )}
         </form>
+        <p className="legal-links"><Link to="/privacidade">Privacidade</Link> · <Link to="/termos">Termos</Link></p>
       </div>
     </div>
   )

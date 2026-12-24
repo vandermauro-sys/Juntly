@@ -27,6 +27,13 @@ Stack: React + Vite (PWA instalável) · Supabase (banco, login, storage, tempo 
 - Guia, pesquisa no fim da viagem, troca de idioma e de autorização de imagem
 - Abre a última versão salva quando está sem internet
 
+## Página inicial, demonstração e legal
+- `/` mostra a página de apresentação para agências, com formulário de pedido de demonstração. Os pedidos ficam na tabela `access_requests` (veja no painel do Supabase, em Table Editor).
+- O botão **Viagem de demonstração** (painel > Viagens) cria uma viagem fictícia completa (40 passageiros, agenda, avisos, check-ins, pesquisa). Precisa do `supabase/003_demo_and_leads.sql`.
+- `/privacidade` e `/termos` têm texto-base, que deve ser revisado por advogado antes de clientes pagantes.
+- `og.png` e as meta tags em `index.html` apontam para `juntly-zeta.vercel.app`. Troque a URL quando o domínio próprio estiver no ar.
+- Ordem dos SQLs: `schema.sql`, depois `003_demo_and_leads.sql`. O `002_features.sql` (reconhecimento facial e push) ainda não foi aplicado em produção.
+
 ## Como colocar no ar
 
 ### 1. Supabase
