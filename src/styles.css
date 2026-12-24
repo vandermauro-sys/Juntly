@@ -294,7 +294,7 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: v
 .lx-ev time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; }
 .lx-ev strong { display: block; font-size: 15px; line-height: 1.3; }
 .lx-ev small { color: var(--lx-dim); font-size: 13px; }
-.lx-ev.now { background: #fde9e1; margin: 0 -16px; padding-inline: 16px; border-bottom-color: #f5c4b0; }
+.lx-ev.now { background: #e6edf3; margin: 0 -16px; padding-inline: 16px; border-bottom-color: #cbd3da; }
 
 .lx-photos-band { background: #e4e9e4; padding: 0 var(--lx-pad); }
 .lx-photos { width: min(420px, 100%); justify-self: center; background: #fff; border: 2px solid var(--lx-ink); border-radius: 10px; padding: 14px; }
