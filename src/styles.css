@@ -302,16 +302,7 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: v
 .lx-tabs b { border-bottom: 3px solid var(--lx-signal); padding-bottom: 4px; }
 .lx-tabs span { color: var(--lx-dim); }
 .lx-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.lx-tiles i { aspect-ratio: 1; border-radius: 4px; background: #9fb4c4; }
-.lx-tiles .t-a { background: linear-gradient(160deg, #7fb2d9, #e9c58a); }
-.lx-tiles .t-b { background: linear-gradient(200deg, #1f4e5f, #7fb7a4); }
-.lx-tiles .t-c { background: linear-gradient(120deg, #f2a65a, #c75b7a); }
-.lx-tiles .t-d { background: linear-gradient(180deg, #8fd0e6, #2c7fa8); }
-.lx-tiles .t-e { background: linear-gradient(140deg, #f4a77c, #e8836a); }
-.lx-tiles .t-f { background: linear-gradient(160deg, #3d5a80, #98c1d9); }
-.lx-tiles .t-g { background: linear-gradient(200deg, #6b9080, #cce3de); }
-.lx-tiles .t-h { background: linear-gradient(130deg, #b56576, #eaac8b); }
-.lx-tiles .t-i { background: linear-gradient(170deg, #264653, #e9c46a); }
+.lx-tiles img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block; background: #cbd3da; }
 
 .lx-specs { padding: 80px var(--lx-pad) 40px; }
 .lx-specs dl { margin: 28px 0 0; border-top: 2px solid var(--lx-ink); }

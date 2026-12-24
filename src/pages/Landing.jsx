@@ -82,11 +82,11 @@ function PhoneAgenda() {
 }
 
 function PhotoMock() {
-  const tiles = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
+  const tiles = ['castelo', 'torres', 'portao', 'vila', 'mansao', 'cupula']
   return (
     <div className="lx-photos" role="img" aria-label="Galeria com as fotos da própria pessoa">
       <div className="lx-tabs"><b>Minhas fotos 14</b><span>Todas 312</span></div>
-      <div className="lx-tiles">{tiles.map((t) => <i key={t} className={`t-${t}`} />)}</div>
+      <div className="lx-tiles">{tiles.map((t) => <img key={t} src={`/fotos/${t}.jpg`} alt="" width="400" height="400" loading="lazy" />)}</div>
     </div>
   )
 }
