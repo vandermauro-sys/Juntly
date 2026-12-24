@@ -69,3 +69,14 @@ Cobrem, entre outros: participante só vê a própria viagem, não edita agenda 
 - **Notificações push com o app fechado** (Web Push com chaves VAPID e uma função no servidor). Hoje o alerta chega com o app aberto ou em segundo plano no navegador.
 - Rooming list automática, loja de opcionais com pagamento, link do fornecedor e relatório final para a empresa contratante (Fase 2 do roadmap).
 - Antes do lançamento: termos de uso e política de privacidade, e decidir se pessoas que não autorizaram imagem devem ser ocultadas da galeria geral.
+
+## Reconhecimento facial (Minhas fotos)
+
+Opcional e **desligado por padrão em cada viagem** (a agência liga em Fotos). O participante dá um consentimento
+separado (uso do rosto), envia uma selfie e passa a receber só as fotos em que aparece.
+
+- Rode `supabase/004_face_recognition.sql` depois do `schema.sql` (não depende do 002 nem do 003).
+- A análise é feita no navegador (face-api, modelos em `public/models`). O banco guarda só vetores de 128 números, nunca selfie nem fotos, e nada vai para serviços de terceiros.
+- Retirar o consentimento, retirar o uso de imagem ou desligar a chave da viagem apaga vetores e marcações automáticas.
+- A equipe não lê os vetores; o participante pode ocultar uma foto ("não sou eu").
+- `npm run test:db` cobre as regras de permissão. Antes de usar com clientes reais, revise o texto de privacidade com um advogado (LGPD e leis de biometria de alguns estados dos EUA).

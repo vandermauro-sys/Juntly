@@ -4,8 +4,12 @@ import fs from 'fs'
 
 const db = new PGlite({ extensions: { vector } })
 const schema = fs.readFileSync(new URL('../schema.sql', import.meta.url), 'utf8').replace('create extension if not exists pgcrypto;', '')
-const features = fs.readFileSync(new URL('../002_features.sql', import.meta.url), 'utf8')
-  .replace('create extension if not exists pg_net with schema extensions;', '')
+const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
+const f002 = read('002_features.sql').replace('create extension if not exists pg_net with schema extensions;', '')
+// Do 002 só a parte de push (o reconhecimento facial agora vem do 004 e a demonstração do 003)
+const push = f002.slice(f002.indexOf('create table if not exists push_subscriptions'), f002.indexOf('-- Viagem de demonstração'))
+const demo = read('003_demo_and_leads.sql')
+const faces = read('004_face_recognition.sql')
 
 await db.exec(`
 create role authenticated; create role anon;
@@ -28,7 +32,9 @@ create function net.http_post(url text, body jsonb, headers jsonb) returns bigin
   insert into net.calls values (url, body, headers); select 1::bigint $$;
 `)
 await db.exec(schema)
-await db.exec(features)
+await db.exec(faces)
+await db.exec(push)
+await db.exec(demo)
 await db.exec(`
 grant usage on schema public, auth, storage, extensions to authenticated, anon;
 grant all on all tables in schema public to authenticated;
@@ -133,12 +139,23 @@ await expect('pesquisa com viagem errada é recusada', () => as(U.maria, true, `
 const vec = (seed, noise = 0) => '[' + Array.from({ length: 128 }, (_, i) => (Math.sin(seed * 31 + i) * 0.1 + (noise ? Math.cos(i * 7 + noise) * noise : 0)).toFixed(5)).join(',') + ']'
 let photoA, photoB
 await as(U.maria, true, `update participants set photo_consent = true where user_id = $1`, [U.maria])
+photoA = (await as(U.coord, false, `insert into photos(trip_id, storage_path) values ($1,'x/a.jpg') returning id`, [tripId])).rows[0].id
+await expect('com a chave da viagem desligada, a equipe não envia rostos', () =>
+  as(U.coord, false, `insert into photo_faces(photo_id, trip_id, descriptor) values ($1,$2,$3)`, [photoA, tripId, vec(1)]), errors)
+await expect('a chave vem desligada por padrão', () => as(U.coord, false, `select * from trips where id=$1 and face_recognition`, [tripId]), rows(0))
+await expect('com a chave desligada, a selfie é recusada', () =>
+  as(U.maria, true, `insert into participant_faces(participant_id, trip_id, descriptor) values ($1,$2,$3)`, [global.mariaPid, tripId, vec(1)]), errors)
+await expect('participante não liga a chave da viagem', () => as(U.maria, true, `update trips set face_recognition = true where id=$1 returning id`, [tripId]), rows(0))
+await expect('a agência liga a chave da viagem', () => as(U.coord, false, `update trips set face_recognition = true where id=$1 returning id`, [tripId]), rows(1))
 await expect('equipe cadastra foto com dois rostos (Maria e outra pessoa)', async () => {
-  photoA = (await as(U.coord, false, `insert into photos(trip_id, storage_path) values ($1,'x/a.jpg') returning id`, [tripId])).rows[0].id
   await as(U.coord, false, `insert into photo_faces(photo_id, trip_id, descriptor) values ($1,$2,$3),($1,$2,$4)`, [photoA, tripId, vec(1), vec(9)])
   return as(U.coord, false, `select * from photo_faces where photo_id=$1`, [photoA])
 }, rows(2))
 await expect('participante não lê os rostos das fotos', () => as(U.maria, true, `select * from photo_faces`), rows(0))
+await expect('só com a autorização de imagem, sem a do rosto, a selfie é recusada', () =>
+  as(U.maria, true, `insert into participant_faces(participant_id, trip_id, descriptor) values ($1,$2,$3)`, [global.mariaPid, tripId, vec(1, 0.002)]), errors)
+await as(U.maria, true, `update participants set face_consent = true where user_id = $1`, [U.maria])
+await expect('a data do consentimento facial é registrada', () => as(U.maria, true, `select 1 from participants where user_id=$1 and face_consent_at is not null`, [U.maria]), rows(1))
 await expect('Maria envia a selfie e a foto dela é marcada sozinha', async () => {
   await as(U.maria, true, `insert into participant_faces(participant_id, trip_id, descriptor) values ($1,$2,$3)`, [global.mariaPid, tripId, vec(1, 0.002)])
   return as(U.maria, true, `select * from photo_tags where participant_id=$1 and source='auto'`, [global.mariaPid])
@@ -154,6 +171,7 @@ await expect('rosto de outra pessoa não marca a Maria', async () => {
   return as(U.maria, true, `select * from photo_tags where participant_id=$1`, [global.mariaPid])
 }, rows(2))
 await expect('Maria não lê a selfie de outra pessoa', () => as(U.maria, true, `select * from participant_faces where participant_id <> $1`, [global.mariaPid]), rows(0))
+await expect('a equipe não lê a selfie (só apaga)', () => as(U.coord, false, `select * from participant_faces`), rows(0))
 await expect('Maria oculta uma foto e ela some do "minhas fotos"', async () => {
   await as(U.maria, true, `update photo_tags set hidden = true where photo_id=$1 and participant_id=$2`, [photoA, global.mariaPid])
   return as(U.maria, true, `select * from photo_tags where participant_id=$1 and not hidden`, [global.mariaPid])
@@ -167,12 +185,32 @@ await expect('sem autorização de imagem, a selfie é recusada', async () => {
   const pid = (await as(U.newbie, true, `select my_participant_id($1) id`, [tripId])).rows[0].id
   return as(U.newbie, true, `insert into participant_faces(participant_id, trip_id, descriptor) values ($1,$2,$3)`, [pid, tripId, vec(3)])
 }, errors)
-await expect('retirar a autorização apaga a selfie e as marcações automáticas', async () => {
-  await as(U.maria, true, `update participants set photo_consent = false where user_id=$1`, [U.maria])
+await expect('retirar só a autorização do rosto apaga a selfie e as marcações automáticas', async () => {
+  await as(U.maria, true, `update participants set face_consent = false where user_id=$1`, [U.maria])
   const faces = await as(U.owner, false, `select 1 from participant_faces where participant_id=$1`, [global.mariaPid])
   const tags = await as(U.owner, false, `select 1 from photo_tags where participant_id=$1 and source='auto'`, [global.mariaPid])
   return { rows: [...faces.rows, ...tags.rows] }
 }, rows(0))
+await expect('retirar só o rosto mantém a autorização de imagem', () => as(U.maria, true, `select 1 from participants where user_id=$1 and photo_consent`, [U.maria]), rows(1))
+await expect('retirar a autorização de imagem retira também a do rosto', async () => {
+  await as(U.maria, true, `update participants set face_consent = true where user_id=$1`, [U.maria])
+  await as(U.maria, true, `insert into participant_faces(participant_id, trip_id, descriptor) values ($1,$2,$3)`, [global.mariaPid, tripId, vec(1, 0.002)])
+  await as(U.maria, true, `update participants set photo_consent = false where user_id=$1`, [U.maria])
+  const p = await as(U.owner, false, `select 1 from participants where user_id=$1 and face_consent`, [U.maria])
+  const faces = await as(U.owner, false, `select 1 from participant_faces where participant_id=$1`, [global.mariaPid])
+  return { rows: [...p.rows, ...faces.rows] }
+}, rows(0))
+await expect('desligar a chave da viagem apaga todos os rostos e marcações automáticas', async () => {
+  await as(U.maria, true, `update participants set photo_consent = true, face_consent = true where user_id=$1`, [U.maria])
+  await as(U.maria, true, `insert into participant_faces(participant_id, trip_id, descriptor) values ($1,$2,$3)`, [global.mariaPid, tripId, vec(1, 0.002)])
+  await as(U.coord, false, `update trips set face_recognition = false where id=$1`, [tripId])
+  const a = await as(U.owner, false, `select 1 from participant_faces where trip_id=$1`, [tripId])
+  const b = await as(U.owner, false, `select 1 from photo_faces where trip_id=$1`, [tripId])
+  const c = await as(U.owner, false, `select 1 from photo_tags where source='auto'`)
+  const d = await as(U.owner, false, `select 1 from participants where trip_id=$1 and face_consent`, [tripId])
+  return { rows: [...a.rows, ...b.rows, ...c.rows, ...d.rows] }
+}, rows(0))
+await as(U.maria, true, `update participants set photo_consent = false where user_id=$1`, [U.maria])
 
 // ---------- Push ----------
 await expect('participante registra o celular para push', () => as(U.maria, true, `insert into push_subscriptions(participant_id, endpoint, p256dh, auth) values ($1,'https://push.example/1','k','a')`, [global.mariaPid]), works)
