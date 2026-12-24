@@ -253,7 +253,10 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: v
   background: var(--lx-signal); color: #fff; font: 700 16px var(--lx-body); text-decoration: none; cursor: pointer; }
 .lx-btn:hover { background: #cf4f24; }
 .lx-btn.small { min-height: 40px; padding: 0 16px; font-size: 15px; }
-.lx-btn.ghost { background: transparent; color: var(--lx-ink); }
+.lx .lx-btn { color: #fff; }
+.lx .lx-btn:hover { color: #fff; }
+.lx .lx-btn.ghost, .lx .lx-btn.ghost:hover { color: var(--lx-ink); }
+.lx-btn.ghost { background: transparent; }
 .lx-btn.ghost:hover { background: rgba(15,31,46,.06); }
 .lx-btn.ghost:hover { background: rgba(15, 31, 46, .07); }
 .lx-btn.block { width: 100%; }
@@ -319,7 +322,7 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: v
 .lx-steps { padding: 56px var(--lx-pad) 80px; }
 .lx-steps ol { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: s; position: relative; }
 .lx-steps li { position: relative; padding: 28px 28px 0 0; border-top: 3px solid var(--lx-ink); counter-increment: s; display: flex; flex-direction: column; gap: 6px; }
-.lx-steps li::before { content: counter(s); position: absolute; top: -17px; left: 0; width: 31px; height: 31px; border-radius: 50%; background: var(--lx-signal); border: 2px solid var(--lx-ink); display: grid; place-items: center; font: 800 15px var(--lx-display); }
+.lx-steps li::before { content: counter(s); position: absolute; top: -17px; left: 0; width: 31px; height: 31px; border-radius: 50%; background: var(--lx-signal); color: #fff; border: 2px solid var(--lx-ink); display: grid; place-items: center; font: 800 15px var(--lx-display); }
 .lx-steps strong { font-family: var(--lx-display); font-size: 20px; margin-top: 8px; }
 .lx-steps span { color: var(--lx-dim); max-width: 34ch; }
 
