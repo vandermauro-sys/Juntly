@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { supabase, errMsg, signedPhotoUrls } from '../../../lib/supabase'
+import { supabase, errMsg, signedPhotoUrls, fetchAll } from '../../../lib/supabase'
 import { useSession } from '../../../lib/session'
 import { resizeImage } from '../../../lib/image'
 import { photoFaces, toVector } from '../../../lib/faces'
@@ -102,8 +102,8 @@ export default function Photos({ trip, participants, reloadTrip }) {
   const faceOn = Boolean(trip.face_recognition)
 
   async function load() {
-    const { data } = await supabase.from('photos').select('*, photo_tags(participant_id, source, hidden)')
-      .eq('trip_id', trip.id).order('created_at', { ascending: false })
+    const { data } = await fetchAll(() => supabase.from('photos').select('*, photo_tags(participant_id, source, hidden)')
+      .eq('trip_id', trip.id).order('created_at', { ascending: false }).order('id'))
     const list = data || []
     setPhotos(list)
     const visible = (p) => p.photo_tags.filter((t) => !t.hidden)

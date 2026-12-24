@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { supabase, errMsg } from '../../../lib/supabase'
+import { supabase, errMsg, fetchAll } from '../../../lib/supabase'
 import { useSession } from '../../../lib/session'
 import { checkIn, flush, pendingFor, pendingCount } from '../../../lib/offlineQueue'
 import { fmtDateTime, fmtTime, fmtShortDay } from '../../../lib/format'
@@ -89,7 +89,7 @@ export default function CheckIn({ trip, participants, groups }) {
 
   async function loadCheckins() {
     if (!current) return
-    const { data } = await supabase.from('checkins').select('participant_id').eq('checkpoint_id', current)
+    const { data } = await fetchAll(() => supabase.from('checkins').select('participant_id').eq('checkpoint_id', current).order('participant_id'))
     setDone(new Set((data || []).map((c) => c.participant_id)))
     setQueued(new Set(pendingFor(current)))
   }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
-import { supabase } from '../../lib/supabase'
+import { supabase, fetchAll } from '../../lib/supabase'
 import { useAgency } from '../../lib/useAgency'
 import { fmtShortDay } from '../../lib/format'
 import AdminTopbar from '../../components/AdminTopbar'
@@ -42,7 +42,7 @@ export default function TripDetail() {
   }, [id])
 
   const loadParticipants = useCallback(async () => {
-    const { data } = await supabase.from('participants').select('*').eq('trip_id', id).order('name')
+    const { data } = await fetchAll(() => supabase.from('participants').select('*').eq('trip_id', id).order('name').order('id'))
     setParticipants(data || [])
   }, [id])
 

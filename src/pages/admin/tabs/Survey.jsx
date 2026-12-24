@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import Papa from 'papaparse'
-import { supabase } from '../../../lib/supabase'
+import { supabase, fetchAll } from '../../../lib/supabase'
 import { fmtDateTime } from '../../../lib/format'
 
 export default function Survey({ trip, participants, reloadTrip }) {
   const [responses, setResponses] = useState([])
 
   useEffect(() => {
-    supabase.from('survey_responses').select('*').eq('trip_id', trip.id).order('created_at', { ascending: false })
+    fetchAll(() => supabase.from('survey_responses').select('*').eq('trip_id', trip.id).order('created_at', { ascending: false }).order('id'))
       .then(({ data }) => setResponses(data || []))
   }, [trip.id])
 
