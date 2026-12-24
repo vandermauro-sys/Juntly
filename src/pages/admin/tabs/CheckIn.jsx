@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
-import { supabase, errMsg } from '../../../lib/supabase'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { supabase, errMsg, fetchAll } from '../../../lib/supabase'
 import { useSession } from '../../../lib/session'
 import { checkIn, flush, pendingFor, pendingCount } from '../../../lib/offlineQueue'
-import { fmtDateTime, fmtTime, fmtShortDay } from '../../../lib/format'
+import { fmtDateTime, fmtTime, fmtShortDay, labelsOf } from '../../../lib/format'
 import QrScanner from '../../../components/QrScanner'
 
 const KINDS = { atraso: 'Atraso', saude: 'Saúde', reclamacao: 'Reclamação', outro: 'Outro' }
@@ -73,6 +73,8 @@ export default function CheckIn({ trip, participants, groups }) {
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
+  const [limit, setLimit] = useState(100)
+  const reloadTimer = useRef()
 
   function flash(text) { setToast(text); setTimeout(() => setToast(''), 2200) }
 
@@ -89,7 +91,7 @@ export default function CheckIn({ trip, participants, groups }) {
 
   async function loadCheckins() {
     if (!current) return
-    const { data } = await supabase.from('checkins').select('participant_id').eq('checkpoint_id', current)
+    const { data } = await fetchAll(() => supabase.from('checkins').select('participant_id').eq('checkpoint_id', current).order('participant_id'))
     setDone(new Set((data || []).map((c) => c.participant_id)))
     setQueued(new Set(pendingFor(current)))
   }
@@ -99,9 +101,12 @@ export default function CheckIn({ trip, participants, groups }) {
     loadCheckins()
     // Sincroniza com outros coordenadores em tempo real
     const ch = supabase.channel(`checkins-${current}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins', filter: `checkpoint_id=eq.${current}` }, loadCheckins)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins', filter: `checkpoint_id=eq.${current}` }, () => {
+        clearTimeout(reloadTimer.current)
+        reloadTimer.current = setTimeout(loadCheckins, 800)
+      })
       .subscribe()
-    return () => { supabase.removeChannel(ch) }
+    return () => { clearTimeout(reloadTimer.current); supabase.removeChannel(ch) }
   }, [current])
 
   useEffect(() => {
@@ -145,13 +150,30 @@ export default function CheckIn({ trip, participants, groups }) {
     mark(p)
   }
 
-  const pool = useMemo(() => participants.filter((p) => !group || p.group_label === group), [participants, group])
+  const pool = useMemo(() => participants.filter((p) => !group || labelsOf(p).includes(group)), [participants, group])
   const shown = pool
     .filter((p) => !search || p.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(done.has(a.id) || queued.has(a.id)) - Number(done.has(b.id) || queued.has(b.id)) || a.name.localeCompare(b.name))
   const present = pool.filter((p) => done.has(p.id) || queued.has(p.id)).length
   const missing = pool.filter((p) => !done.has(p.id) && !queued.has(p.id))
   const cp = checkpoints.find((c) => c.id === current)
+
+  // Presença por grupo (ônibus, hotel, turma...) para ver de longe onde faltam pessoas
+  const byGroup = useMemo(() => {
+    const m = new Map()
+    for (const p of participants) {
+      const here = done.has(p.id) || queued.has(p.id)
+      // quem está em mais de um grupo (ônibus e hotel) conta em cada um
+      for (const g of labelsOf(p).length ? labelsOf(p) : ['(sem grupo)']) {
+        const row = m.get(g) || { name: g, total: 0, present: 0 }
+        row.total++
+        if (here) row.present++
+        m.set(g, row)
+      }
+    }
+    return [...m.values()].sort((a, b) => (a.total - a.present === 0) - (b.total - b.present === 0) || (b.total - b.present) - (a.total - a.present) || a.name.localeCompare(b.name))
+  }, [participants, done, queued])
+  useEffect(() => { setLimit(100) }, [group, search, current])
 
   return (
     <div className="stack">
@@ -212,7 +234,7 @@ export default function CheckIn({ trip, participants, groups }) {
             {scanning && <div style={{ marginTop: 14 }}><QrScanner onScan={onScan} onError={(m) => { setError(`Não consegui abrir a câmera: ${m}`); setScanning(false) }} /></div>}
           </div>
 
-          {missing.length > 0 && missing.length <= 10 && (
+          {missing.length > 0 && missing.length <= 40 && (
             <div className="card">
               <h3>Faltam {missing.length}</h3>
               {missing.map((p) => (
@@ -224,9 +246,28 @@ export default function CheckIn({ trip, participants, groups }) {
             </div>
           )}
 
+          {groups.length > 1 && (
+            <div className="card">
+              <h3>Presença por grupo</h3>
+              <div className="group-grid">
+                {byGroup.map((g) => {
+                  const left = g.total - g.present
+                  const key = g.name === '(sem grupo)' ? '' : g.name
+                  return (
+                    <button key={g.name} className={`group-tile ${left === 0 ? 'full' : g.present === 0 ? 'none' : 'part'} ${group === key && key ? 'sel' : ''}`}
+                      onClick={() => setGroup(group === key ? '' : key)} disabled={!key}>
+                      <strong>{g.name}</strong>
+                      <span>{g.present}/{g.total}{left > 0 ? ` · faltam ${left}` : ' ✓'}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="checkin-list">
             <input placeholder="Buscar pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} style={{ marginBottom: 10 }} />
-            {shown.map((p) => {
+            {shown.slice(0, limit).map((p) => {
               const isDone = done.has(p.id)
               const isQueued = queued.has(p.id)
               return (
@@ -237,6 +278,11 @@ export default function CheckIn({ trip, participants, groups }) {
                 </button>
               )
             })}
+            {shown.length > limit && (
+              <button className="btn secondary" style={{ marginTop: 10 }} onClick={() => setLimit(limit + 200)}>
+                Mostrar mais ({shown.length - limit} restantes). Use a busca para achar um nome.
+              </button>
+            )}
           </div>
         </>
       )}

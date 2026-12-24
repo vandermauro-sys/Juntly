@@ -18,15 +18,15 @@ export default function Overview({ trip, participants, reloadTrip, isAdmin }) {
 
   useEffect(() => {
     async function load() {
-      const [{ data: reqs }, { data: status }, { count: photos }, { count: surveys }, { data: lastAnn }] = await Promise.all([
+      const [{ data: reqs }, { count: docsDone }, { count: photos }, { count: surveys }, { data: lastAnn }] = await Promise.all([
         supabase.from('doc_requirements').select('id').eq('trip_id', trip.id),
-        supabase.from('doc_status').select('done, participants!inner(trip_id)').eq('participants.trip_id', trip.id).eq('done', true),
+        supabase.from('doc_status').select('participant_id, participants!inner(trip_id)', { count: 'exact', head: true }).eq('participants.trip_id', trip.id).eq('done', true),
         supabase.from('photos').select('id', { count: 'exact', head: true }).eq('trip_id', trip.id),
         supabase.from('survey_responses').select('id', { count: 'exact', head: true }).eq('trip_id', trip.id),
         supabase.from('announcements').select('*').eq('trip_id', trip.id).order('created_at', { ascending: false }).limit(3)
       ])
       setStats({
-        docsDone: status?.length || 0,
+        docsDone: docsDone || 0,
         docsTotal: (reqs?.length || 0) * participants.length,
         photos: photos || 0,
         surveys: surveys || 0,

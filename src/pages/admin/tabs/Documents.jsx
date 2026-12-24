@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase, errMsg } from '../../../lib/supabase'
+import { supabase, errMsg, fetchAll } from '../../../lib/supabase'
 
 export default function Documents({ trip, participants }) {
   const [reqs, setReqs] = useState([])
@@ -12,7 +12,7 @@ export default function Documents({ trip, participants }) {
     setReqs(r || [])
     const ids = (r || []).map((x) => x.id)
     if (!ids.length) return setStatus({})
-    const { data: s } = await supabase.from('doc_status').select('*').in('requirement_id', ids)
+    const { data: s } = await fetchAll(() => supabase.from('doc_status').select('*').in('requirement_id', ids).order('requirement_id').order('participant_id'))
     setStatus(Object.fromEntries((s || []).map((x) => [`${x.requirement_id}:${x.participant_id}`, x.done])))
   }
   useEffect(() => { load() }, [trip.id])

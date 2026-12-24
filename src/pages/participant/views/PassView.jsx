@@ -20,6 +20,7 @@ export default function PassView({ data, lang, onChange, onUpdateMe, onLeave }) 
         <p className="muted" style={{ marginTop: 10 }}>{t(lang, 'pass_hint')}</p>
         <div className="row" style={{ justifyContent: 'center' }}>
           {me.group_label && <span className="badge" style={{ flex: 'none' }}>{t(lang, 'group')}: {me.group_label}</span>}
+          {(me.extra_groups || []).map((g) => <span key={g} className="badge" style={{ flex: 'none' }}>{g}</span>)}
           {me.room && <span className="badge" style={{ flex: 'none' }}>{t(lang, 'room')}: {me.room}</span>}
         </div>
       </div>

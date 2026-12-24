@@ -214,3 +214,13 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: v
 .legal-body li { margin-bottom: 6px; }
 .legal-links { margin-top: 14px; font-size: 12px; text-align: center; }
 .legal-links a { color: var(--ink-2); margin: 0 6px; }
+
+/* Presença por grupo no check-in */
+.group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.group-tile { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #e3e3e3); background: #fff; font: inherit; cursor: pointer; }
+.group-tile span { font-size: 13px; color: #666; }
+.group-tile.full { background: #eaf7ee; border-color: #b8e3c4; }
+.group-tile.part { background: #fff7e6; border-color: #f2d9a0; }
+.group-tile.none { background: #fdeeee; border-color: #f2b8b8; }
+.group-tile.sel { outline: 2px solid currentColor; }
+.group-tile:disabled { cursor: default; }

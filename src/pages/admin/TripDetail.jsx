@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
-import { supabase } from '../../lib/supabase'
+import { supabase, fetchAll } from '../../lib/supabase'
 import { useAgency } from '../../lib/useAgency'
-import { fmtShortDay } from '../../lib/format'
+import { fmtShortDay, labelsOf } from '../../lib/format'
 import AdminTopbar from '../../components/AdminTopbar'
 import Overview from './tabs/Overview'
 import Participants from './tabs/Participants'
@@ -42,7 +42,7 @@ export default function TripDetail() {
   }, [id])
 
   const loadParticipants = useCallback(async () => {
-    const { data } = await supabase.from('participants').select('*').eq('trip_id', id).order('name')
+    const { data } = await fetchAll(() => supabase.from('participants').select('*').eq('trip_id', id).order('name').order('id'))
     setParticipants(data || [])
   }, [id])
 
@@ -58,7 +58,7 @@ export default function TripDetail() {
   }
   if (!trip) return null
 
-  const groups = [...new Set(participants.map((p) => p.group_label).filter(Boolean))].sort()
+  const groups = [...new Set(participants.flatMap(labelsOf))].sort()
   const common = { trip, participants, groups, reloadTrip: loadTrip, reloadParticipants: loadParticipants, isAdmin }
 
   return (

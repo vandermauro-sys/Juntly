@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { supabase } from '../../lib/supabase'
+import { supabase, fetchAll } from '../../lib/supabase'
 import { useSession } from '../../lib/session'
 import { t } from '../../lib/i18n'
 import { forGroup } from '../../lib/format'
@@ -53,15 +53,15 @@ export default function ParticipantApp() {
         supabase.from('announcements').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }),
         supabase.from('doc_requirements').select('*').eq('trip_id', tripId).order('sort'),
         supabase.from('doc_status').select('*').eq('participant_id', me.id),
-        supabase.from('photos').select('*, photo_tags(participant_id, hidden)').eq('trip_id', tripId).order('created_at', { ascending: false })
+        fetchAll(() => supabase.from('photos').select('*, photo_tags(participant_id, hidden)').eq('trip_id', tripId).order('created_at', { ascending: false }).order('id'))
       ])
       const { data: survey } = await supabase.from('survey_responses').select('id').eq('participant_id', me.id).maybeSingle()
       const { data: face } = await supabase.from('participant_faces').select('participant_id').eq('participant_id', me.id).maybeSingle()
       const next = {
         me,
         trip: trip.data,
-        agenda: (agenda.data || []).filter((i) => forGroup(i, me.group_label)),
-        news: (news.data || []).filter((a) => forGroup(a, me.group_label)),
+        agenda: (agenda.data || []).filter((i) => forGroup(i, me)),
+        news: (news.data || []).filter((a) => forGroup(a, me)),
         reqs: reqs.data || [],
         status: Object.fromEntries((status.data || []).map((s) => [s.requirement_id, s.done])),
         photos: photos.data || [],

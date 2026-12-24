@@ -15,6 +15,19 @@ export function errMsg(error) {
   return error.message || String(error)
 }
 
+// O Supabase devolve no máximo 1.000 linhas por consulta. Em grupos grandes isso cortaria a lista
+// sem avisar, então esta função busca em páginas e junta tudo. A consulta precisa ter uma ordem
+// estável (sempre termine com .order('id')), senão linhas podem repetir ou faltar entre as páginas.
+export async function fetchAll(build, pageSize = 1000) {
+  const rows = []
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await build().range(from, from + pageSize - 1)
+    if (error) return { data: rows.length ? rows : null, error }
+    rows.push(...data)
+    if (data.length < pageSize) return { data: rows, error: null }
+  }
+}
+
 // URLs assinadas para fotos privadas (válidas por 1 hora)
 export async function signedPhotoUrls(paths) {
   if (!paths.length) return {}

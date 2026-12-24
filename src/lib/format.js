@@ -43,9 +43,14 @@ export function groupBy(list, keyFn) {
   }, {})
 }
 
-// Um item vale para o participante se não tem grupo ou é do grupo dele
-export function forGroup(item, groupLabel) {
-  return !item.group_label || (groupLabel && item.group_label === groupLabel)
+// Todos os grupos de uma pessoa: o principal (ônibus) e os extras (hotel, turma...)
+export function labelsOf(p) {
+  return [p?.group_label, ...(p?.extra_groups || [])].filter(Boolean)
+}
+
+// Um item vale para o participante se não tem grupo ou é de algum dos grupos dele
+export function forGroup(item, person) {
+  return !item.group_label || labelsOf(person).includes(item.group_label)
 }
 
 export function joinUrl(code) {
